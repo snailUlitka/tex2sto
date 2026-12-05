@@ -5,11 +5,8 @@ from __future__ import annotations
 import re
 
 from tex2sto.model import BibliographyItem
+from tex2sto.profiles.ssau.names import split_abbreviated_name
 
-_INITIAL = r"[^\W\d_]\.(?:-[^\W\d_]\.)*"
-_INITIALS = rf"(?:{_INITIAL}\s*)+"
-_SURNAME_FIRST = re.compile(rf"(?P<surname>.+?)(?:,\s*|\s+)(?P<initials>{_INITIALS})")
-_INITIALS_FIRST = re.compile(rf"(?P<initials>{_INITIALS})\s+(?P<surname>.+)")
 _ADDITIONAL_AUTHORS = re.compile(r"[\s;,]+(et al\.?|и др\.?)$", re.IGNORECASE)
 _VOLUME_AT_END = re.compile(r"(.+?)[.,]\s+((?:Vol\.|Т\.)\s*\d+[a-zа-я]?)\.?", re.IGNORECASE)
 _NUMBERED_PAGES = re.compile(
@@ -85,10 +82,8 @@ def _format_structured_source(item: BibliographyItem, separator: str) -> str:
 
 
 def _author_name(value: str) -> tuple[str, str]:
-    match = _SURNAME_FIRST.fullmatch(value) or _INITIALS_FIRST.fullmatch(value)
-    if match is None:
-        return value, ""
-    return match["surname"].strip(), "".join(match["initials"].split())
+    surname, initials = split_abbreviated_name(value)
+    return surname, "".join(initials.split())
 
 
 def _author_group(authors: str) -> tuple[str, str]:

@@ -5,11 +5,13 @@ from __future__ import annotations
 from datetime import date
 
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Length, Mm, Pt, Twips
 
 from tex2sto.model.document import DocumentMetadata, PracticeAssignment
+from tex2sto.profiles.ssau.names import split_abbreviated_name
 from tex2sto.renderers.docx_fields import repeat_table_row
 
 INSTITUTION = (
@@ -178,6 +180,8 @@ def docx_nir_master_front_matter(document, metadata: DocumentMetadata) -> list:
     details = "Tex2Sto Practice Details"
     field = "Tex2Sto Practice Form Field"
     note = "Tex2Sto Practice Form Note"
+    section = document.sections[0]
+    width = section.page_width.twips - section.left_margin.twips - section.right_margin.twips
 
     def paragraph(text: str, style=details, *, before=0, keep_with_next=False):
         item = document.add_paragraph(text, style)
@@ -195,15 +199,46 @@ def docx_nir_master_front_matter(document, metadata: DocumentMetadata) -> list:
         paragraph(metadata.department, center)
 
     def signature(label: str, name: str, *, before=0, caption=False):
-        item = paragraph(label, before=before, keep_with_next=caption)
-        item.paragraph_format.keep_together = True
-        item.paragraph_format.tab_stops.add_tab_stop(Mm(145), WD_TAB_ALIGNMENT.RIGHT)
-        signature_name = name.replace(" ", "\u00a0")
-        item.add_run(f"\t______________\u00a0{signature_name}")
-        if caption:
-            paragraph("(подпись)", "Tex2Sto Practice Signature Note")
+        label_width = Mm(77)
+        signing_width = Mm(35)
+        name_width = Twips(width - label_width.twips - signing_width.twips)
+        widths = (label_width, signing_width, name_width)
+        table = document.add_table(rows=1, cols=3)
+        table.autofit = False
+        row = table.rows[0]
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        cells = row.cells
+        for column, cell, cell_width in zip(table.columns, cells, widths, strict=True):
+            column.width = cell_width
+            cell.width = cell_width
 
-    section = document.sections[0]
+        label_cell, line_cell, name_cell = cells
+        label_paragraph = label_cell.paragraphs[0]
+        line = line_cell.paragraphs[0]
+        name_paragraph = name_cell.paragraphs[0]
+        for entry in (label_paragraph, line, name_paragraph):
+            entry.style = details
+            entry.paragraph_format.space_before = Pt(before)
+            entry.paragraph_format.line_spacing = 1.0
+        label_paragraph.add_run(label)
+
+        borders = OxmlElement("w:pBdr")
+        bottom = OxmlElement("w:bottom")
+        bottom.set(qn("w:val"), "single")
+        bottom.set(qn("w:sz"), "4")
+        borders.append(bottom)
+        line._p.get_or_add_pPr().insert_element_before(borders, "w:spacing")
+
+        surname, initials = split_abbreviated_name(name)
+        initials = initials.replace(" ", "\u00a0")
+        signature_name = f"{initials} {surname}" if initials else name
+        name_paragraph.add_run(signature_name)
+        if caption:
+            hint = line_cell.add_paragraph("(подпись)", "Tex2Sto Practice Signature Note")
+            hint.paragraph_format.left_indent = Mm(0)
+            hint.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        elements.append(table._tbl)
+
     section.different_first_page_header_footer = True
     section.first_page_footer.paragraphs[0].clear()
 
@@ -264,7 +299,6 @@ def docx_nir_master_front_matter(document, metadata: DocumentMetadata) -> list:
     topic = paragraph(f"Тема НИР: «{metadata.title}»", keep_with_next=True)
     topic.paragraph_format.space_after = Pt(12)
 
-    width = section.page_width.twips - section.left_margin.twips - section.right_margin.twips
     # Scale the department's column proportions to the SSAU page margins.
     first = round(width * 2410 / 9495)
     second = round(width * 3684 / 9495)

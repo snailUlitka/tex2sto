@@ -85,6 +85,8 @@ DOCX tests inspect selected OOXML rather than snapshotting the binary:
   their nested `PAGEREF` fields in practice and thesis DOCX files;
 - fully inflected quantities in the `nir-master` abstract and a `NUMPAGES`
   field with a nonnumeric placeholder and explicit refresh after layout;
+- equal signature name positions on both `nir-master` forms, with native
+  paragraph borders and a centered caption beneath each assignment line;
 - the supplied `nir-master` article and book bibliography formats, including
   an editable DOI hyperlink with its original target;
 - outline levels and styles for numbered and structural contents entries,
@@ -112,7 +114,8 @@ body page's number. Long-field examples must not collide with the footer.
 Build and render both practice forms. Compare the `nir-master` cover and assignment
 with the department template. Check a multipage matrix for repeated headings,
 separate paragraphs within cells, readable wrapping with long supervisor
-details, signature captions, and the transition to the abstract.
+details, signature captions, and the transition to the abstract. Compare the
+initials and signing lines for a short and a long surname on both forms.
 
 Before claiming a release compatible with Word, open the representative DOCX
 in a current Microsoft Word for macOS build, update all fields, and verify

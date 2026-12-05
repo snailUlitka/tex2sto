@@ -93,3 +93,12 @@ On 2026-11-25, the pinned Pandoc 3.11 produced both exact sample records and
 a native DOI link. The four bibliography pages of the rebuilt research report
 and the sample bibliography page were inspected after LibreOffice rendering.
 The three strict example builds and 173 local tests passed.
+
+## Version 2.1.4
+
+The master's research cover and assignment use a common start for signature
+names. Word paragraph borders draw the signing lines, with centered captions
+on the assignment. In the rendered DOCX with short and long surnames, all four
+first initials had the same horizontal position. The cover with long supervisor
+details remained on one page. The three strict example builds and 173 local
+tests passed with pinned Pandoc 3.11.

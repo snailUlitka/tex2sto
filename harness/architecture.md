@@ -170,6 +170,9 @@ The generic form is the default and also serves the PDF preview.
 The department matrix uses the template's
 column proportions fitted to the SSAU text width and single spacing. The matrix
 repeats its header on later pages and is distinct from referenced body tables.
+Fixed-width signature columns align names on the cover and assignment. Word
+paragraph borders draw the signing lines across their cells. Assignment
+captions are centered beneath them. Abbreviated names start with their initials.
 The research abstract uses full Russian quantity nouns and a `NUMPAGES` field.
 The DOCX requests explicit field refresh after pagination for this form.
 Word can otherwise evaluate the field from the reference package's page cache

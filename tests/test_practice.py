@@ -148,6 +148,7 @@ def test_nir_master_docx_matches_forms(tmp_path: Path) -> None:
     project = load_project(EXAMPLE, config=config)
     details = "доцент кафедры информационных систем и технологий, кандидат технических наук"
     project.metadata.supervisor_details = details
+    project.metadata.supervisor_name = "П. П. Александровская"
     assert validate_project(project).items == ()
 
     (output,) = build_project(project, BuildOptions(output_dir=tmp_path))
@@ -178,10 +179,35 @@ def test_nir_master_docx_matches_forms(tmp_path: Path) -> None:
     assert "Иванову Ивану Ивановичу" in texts
     assert "от 30.09.2026 г. № 100-ПР" in texts
     assert texts.count("Руководитель практики,") == 2
-    signatures = [text for text in texts if text.startswith(details)]
-    assert len(signatures) == 2
-    assert all("\t______________\u00a0Петров\u00a0П.\u00a0П." in text for text in signatures)
-    assert texts.count("(подпись)") == 2
+    cover_student, cover_supervisor, table, assignment_supervisor, assignment_student = (
+        document.tables
+    )
+    student = "Студент группы № 6101-090401D"
+    student_name = "И.\u00a0И. Иванов"
+    supervisor_name = "П.\u00a0П. Александровская"
+    name_positions = set()
+    line_positions = set()
+    for signature, label, name, has_caption in (
+        (cover_student, student, student_name, False),
+        (cover_supervisor, details, supervisor_name, False),
+        (assignment_supervisor, details, supervisor_name, True),
+        (assignment_student, student, student_name, True),
+    ):
+        assert not signature.autofit
+        label_cell, line_cell, name_cell = signature.rows[0].cells
+        assert label_cell.text == label
+        assert name_cell.text == name
+        item, *captions = line_cell.paragraphs
+        assert item.text == ""
+        assert item._p.xpath("w:pPr/w:pBdr/w:bottom/@w:val") == ["single"]
+        name_positions.add(label_cell.width.twips + line_cell.width.twips)
+        line_positions.add((label_cell.width.twips, line_cell.width.twips))
+        assert [caption.text for caption in captions] == (["(подпись)"] if has_caption else [])
+        if has_caption:
+            assert captions[0].alignment == WD_ALIGN_PARAGRAPH.CENTER
+            assert captions[0].paragraph_format.left_indent.twips == 0
+    assert len(name_positions) == len(line_positions) == 1
+
     abstract = texts.index("РЕФЕРАТ")
     assert paragraphs[abstract].paragraph_format.page_break_before is True
     stats = paragraphs[abstract + 1]
@@ -190,7 +216,6 @@ def test_nir_master_docx_matches_forms(tmp_path: Path) -> None:
     assert stats._p.xpath("w:r/w:fldChar/@w:fldCharType") == ["begin", "separate", "end"]
     assert document.settings.element.xpath("w:updateFields/@w:val") == ["false"]
 
-    table = document.tables[0]
     widths = [column.width.twips for column in table.columns]
     assert widths == [2374, 3630, 3351]
     assert not table.autofit
