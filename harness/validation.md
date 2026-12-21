@@ -30,8 +30,9 @@ and verbatim content, reports the
 operator's line once per line even in nested math, and honors next-line warning
 suppression. Decimal points and ellipsis commands do not trigger this warning.
 
-All developer diagnostics are English and carry stable `T2S-E...` or
-`T2S-W...` identifiers.
+Document diagnostics are English and carry stable `T2S-E...` or `T2S-W...`
+identifiers. The separate CLI update notice is informational and has no
+effect on strict mode, exit codes, or stdout.
 
 ## Automated Checks
 
@@ -40,10 +41,10 @@ Run from the repository root:
 ```sh
 uv run ruff check .
 uv run pytest
-uv run tex2sto check examples/master-thesis/main.tex --strict
-uv run tex2sto check examples/lab-report/main.tex --strict
-uv run tex2sto build examples/master-thesis/main.tex -o build/example
-uv run tex2sto build examples/lab-report/main.tex -o build/lab-report
+uv run tex2sto check examples/master-thesis/main.tex --strict --no-update-check
+uv run tex2sto check examples/lab-report/main.tex --strict --no-update-check
+uv run tex2sto build examples/master-thesis/main.tex -o build/example --no-update-check
+uv run tex2sto build examples/lab-report/main.tex -o build/lab-report --no-update-check
 uv build
 docker build --platform linux/amd64 -t tex2sto:ci .
 git diff --check
@@ -54,6 +55,13 @@ transformation checks, real DOCX construction, OOXML assertions, and preliminary
 PDF construction checks. Tests requiring an external renderer skip when that
 renderer is absent. Mandatory PDF renderer coverage in CI is deferred beyond release 2.0;
 the CI release gate must build the Docker image successfully.
+
+Update-check fixtures replace the HTTPS request with controlled responses and
+verify numeric stable version comparison, malformed data, connectivity and
+HTTP failures, the startup deadline, and a fresh check for each working CLI
+command. They exercise opt-out flags before and after the subcommand and verify
+that informational invocations never make a request. The CI example checks
+and builds opt out of update checking to stay independent of GitHub.
 
 MCP tests check tool and resource discovery, the full dialect resource against
 `docs/dialect.md`, stdio startup, a real DOCX build with numbering overrides,

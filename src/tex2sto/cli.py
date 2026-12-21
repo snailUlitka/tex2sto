@@ -10,6 +10,7 @@ from pathlib import Path
 from tex2sto.config import override_settings
 from tex2sto.dialect import load_project
 from tex2sto.errors import Tex2StoError
+from tex2sto.updates import RELEASES_URL, available_update
 from tex2sto.validation import validate_project
 from tex2sto.validation.pages import check_rendered_pages
 from tex2sto.version import __version__
@@ -18,6 +19,8 @@ from tex2sto.version import __version__
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tex2sto")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    update_check_help = "skip checking for a newer tex2sto release"
+    parser.add_argument("--no-update-check", action="store_true", help=update_check_help)
     subparsers = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("check", "validate source"),
@@ -25,6 +28,12 @@ def _parser() -> argparse.ArgumentParser:
         ("check-pages", "check an already rendered PDF"),
     ):
         command = subparsers.add_parser(name, help=help_text)
+        command.add_argument(
+            "--no-update-check",
+            action="store_true",
+            default=argparse.SUPPRESS,
+            help=update_check_help,
+        )
         command.add_argument("source", type=Path)
         command.add_argument("--config", type=Path)
         command.add_argument("--strict", action=argparse.BooleanOptionalAction, default=None)
@@ -48,6 +57,11 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if not args.no_update_check and (latest := available_update(__version__)) is not None:
+        print(
+            f"warning: tex2sto {latest} is available (installed: {__version__}). {RELEASES_URL}",
+            file=sys.stderr,
+        )
     try:
         project = load_project(args.source, config=args.config)
         values = {

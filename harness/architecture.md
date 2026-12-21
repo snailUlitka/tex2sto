@@ -36,7 +36,14 @@ experimental preview until its independent conformance work is completed after r
 
 ### Python application
 
-`src/tex2sto/cli.py` owns `check` and `build`, exit codes, and CLI options.
+`src/tex2sto/cli.py` owns `check`, `build`, `check-pages`, exit codes, and CLI
+options. After parsing a working command, it calls `src/tex2sto/updates.py` once
+unless `--no-update-check` is set. The update module compares the installed
+version with the latest stable GitHub release over an unauthenticated HTTPS
+request. It uses no project data or persistent state. The CLI waits at most
+one second for the result and silently skips failed checks. Update notices
+go to stderr independently of document diagnostics and strict mode. Help,
+version output, invalid arguments, and the MCP server do not check for updates.
 `src/tex2sto/mcp_server.py` exposes a local stdio MCP server with a short dialect
 guide, a full dialect resource, and a DOCX build tool. The build tool reuses the
 same project loader, validator, `BuildOptions`, and renderer orchestration as the
@@ -112,6 +119,7 @@ manual release gate for page and contents fields.
 ```text
 src/tex2sto/
   cli.py
+  updates.py
   mcp_server.py
   resources/dialect.md
   dialect/

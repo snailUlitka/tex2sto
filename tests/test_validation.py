@@ -130,9 +130,9 @@ def test_dotted_multiplication_fails_only_strict_check(project_dir: Path, capsys
     master = project_dir / "main.tex"
     master.write_text(master.read_text().replace("x = y + 1", r"x = y \cdot 1"))
 
-    assert main(["check", str(master)]) == 0
+    assert main(["check", str(master), "--no-update-check"]) == 0
     assert "warning[T2S-W401]" in capsys.readouterr().err
-    assert main(["check", str(master), "--strict"]) == 1
+    assert main(["check", str(master), "--strict", "--no-update-check"]) == 1
     assert "error[T2S-W401]" in capsys.readouterr().err
 
 

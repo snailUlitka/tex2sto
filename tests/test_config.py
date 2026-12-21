@@ -76,7 +76,8 @@ def test_explicit_config_and_override_precedence(project_dir: Path, tmp_path: Pa
     assert project.settings.numbering == "section"
     assert project.settings.strict
     assert override_settings(project.settings, strict=False).strict is False
-    assert main(["check", str(project.master), "--config", str(config), "--no-strict"]) == 0
+    args = ["check", str(project.master), "--config", str(config), "--no-strict"]
+    assert main([*args, "--no-update-check"]) == 0
 
 
 def test_terminology_position_controls_validation(project_dir: Path) -> None:
@@ -128,7 +129,7 @@ def test_page_limit_cli_strict_mode(project_dir: Path, tmp_path: Path, monkeypat
         "tex2sto.validation.pages.subprocess.run",
         lambda *a, **k: SimpleNamespace(returncode=0, stdout="Pages: 14\n"),
     )
-    args = ["check-pages", str(project_dir / "main.tex"), str(pdf)]
+    args = ["check-pages", str(project_dir / "main.tex"), str(pdf), "--no-update-check"]
     assert main(args) == 0
     assert main([*args, "--strict"]) == 1
     monkeypatch.setattr(

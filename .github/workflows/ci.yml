@@ -41,13 +41,13 @@ jobs:
         run: uv run pytest
 
       - name: Check the representative document
-        run: uv run tex2sto check examples/master-thesis/main.tex --strict
+        run: uv run tex2sto check examples/master-thesis/main.tex --strict --no-update-check
 
       - name: Check the laboratory report
-        run: uv run tex2sto check examples/lab-report/main.tex --strict
+        run: uv run tex2sto check examples/lab-report/main.tex --strict --no-update-check
 
       - name: Check the practice report
-        run: uv run tex2sto check examples/practice-report/main.tex --strict
+        run: uv run tex2sto check examples/practice-report/main.tex --strict --no-update-check
 
       - name: Build distribution
         run: uv build
@@ -65,9 +65,9 @@ jobs:
 
       - name: Build representative DOCX files in the pinned image
         run: |
-          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/master-thesis/main.tex -o build/ci/master --strict
-          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/lab-report/main.tex -o build/ci/lab --strict
-          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/practice-report/main.tex -o build/ci/practice --strict
+          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/master-thesis/main.tex -o build/ci/master --strict --no-update-check
+          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/lab-report/main.tex -o build/ci/lab --strict --no-update-check
+          docker run --rm -v "$PWD:/work" tex2sto:ci build examples/practice-report/main.tex -o build/ci/practice --strict --no-update-check
 
       - name: Upload release verification artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
