@@ -136,8 +136,8 @@ table** command. Confirm that the changed entries, hyperlinks, and page numbers
 are correct and that front matter and the appendix title are excluded. Update
 again if the new contents changes pagination.
 Match the research abstract's updated page count to the repaginated document
-in Word. Configuration tests verify that the deprecated alias works in strict
-mode and is rejected from 2.2.0.
+in Word. Configuration tests verify that the former alias is rejected in 2.2.0 and
+that the `nir-master` name is accepted, including in strict mode.
 
 ## Dependency Upgrade Gate
 

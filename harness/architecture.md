@@ -1,9 +1,9 @@
 # Current release scope
 
-Version 2.1 retains the established DOCX pipeline with project configuration,
-practice reports, layout corrections, and post-render checks. It adds the
-user-selected formula conventions recorded in release-2.1.md. PDF remains
-experimental in 2.1; its conformance work is deferred beyond this release.
+Version 2.2 retains the DOCX pipeline and formula conventions of 2.1, adds
+best-effort CLI update notifications, and removes the deprecated practice
+form alias. PDF remains experimental; its conformance work is deferred
+beyond this release.
 
 
 ## Design Principle
@@ -172,8 +172,8 @@ Common author/institution/program fields remain existing commands. Repeated
 `\practiceassignment` commands form a typed competency/outcome/task matrix
 with plain-text paragraphs in each cell. The SSAU practice module owns wording
 and editable front matter. Projects select the master's research DOCX form
-through `layout.practice_template = "nir-master"`. Configuration normalizes
-the deprecated `"6132-6133"` alias in 2.1.x and rejects it from 2.2.0.
+through `layout.practice_template = "nir-master"`. Configuration rejects the
+former `"6132-6133"` alias with a migration message from 2.2.0.
 The generic form is the default and also serves the PDF preview.
 The department matrix uses the template's
 column proportions fitted to the SSAU text width and single spacing. The matrix

@@ -18,6 +18,7 @@ It is intentionally separate from the Russian user documentation in `docs/`.
 
 - [release-2.0.md](release-2.0.md) records the approved 2.0 scope and acceptance evidence.
 - [release-2.1.md](release-2.1.md) records the formula conventions and 2.1 release gates.
+- [release-2.2.md](release-2.2.md) records update notifications and the minor release scope.
 
 ## Agent Operating Policy
 
